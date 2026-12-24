@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Juste Prix de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===================================================================
+   ✏️  POUR MODIFIER LES ÉPREUVES, OBJETS ET PRIX : voir le tableau
+   EPREUVES dans la balise <script> (vers la fin du fichier).
+   =================================================================== */
+:root{
+  --night-1:#0d3b2c; --night-2:#061a13; --night-3:#030c09;
+  --gold:#f5c95b; --gold-2:#ffe9a8; --gold-3:#b8862b;
+  --red:#c8102e; --red-2:#7a0a1c; --cream:#fff7e8; --muted:#d9cdb4;
+  --glass:rgba(255,255,255,.06); --line:rgba(245,201,91,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:radial-gradient(120% 90% at 50% 0%,var(--night-1) 0%,var(--night-2) 55%,var(--night-3) 100%);
+  color:var(--cream); font-family:"Poppins",system-ui,sans-serif;
+  cursor:pointer; user-select:none;
+}
+canvas{position:fixed;inset:0;pointer-events:none}
+#snow{z-index:1} #confetti{z-index:20}
+
+/* ---------- guirlande ---------- */
+#garland{position:fixed;top:0;left:0;right:0;height:9vmin;z-index:5;pointer-events:none}
+#garland svg{width:100%;height:100%;overflow:visible}
+.bulb{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- slides ---------- */
+.slide{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  padding:11vmin 6vw 8vmin;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
+.slide.active{opacity:1;visibility:visible}
+
+/* ---------- intro / outro / transitions ---------- */
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.2vmin}
+.script{font-family:"Great Vibes",cursive;font-size:9vmin;color:var(--gold-2);
+  text-shadow:0 0 3vmin rgba(245,201,91,.5);line-height:1}
+.title{font-family:"Playfair Display",serif;font-weight:900;font-size:15vmin;line-height:.95;letter-spacing:.02em;
+  background:linear-gradient(180deg,var(--gold-2) 0%,var(--gold) 45%,var(--gold-3) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 .8vmin 0 rgba(0,0,0,.35)) drop-shadow(0 0 4vmin rgba(245,201,91,.35))}
+.subtitle{font-size:2.8vmin;color:var(--muted);letter-spacing:.35em;text-transform:uppercase}
+.divider{display:flex;align-items:center;gap:2vmin;color:var(--gold);font-size:3vmin}
+.divider::before,.divider::after{content:"";width:14vmin;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+.divider::after{transform:scaleX(-1)}
+.hint{margin-top:3vmin;font-size:2.2vmin;color:var(--muted)}
+.hint kbd{font-family:inherit;border:1px solid var(--line);border-radius:.6vmin;padding:.2vmin 1vmin;margin:0 .4vmin;color:var(--gold-2)}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+.intro-anim>*{opacity:0;transform:translateY(3vmin);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-anim>*:nth-child(2){animation-delay:.15s}.intro-anim>*:nth-child(3){animation-delay:.3s}
+.intro-anim>*:nth-child(4){animation-delay:.45s}.intro-anim>*:nth-child(5){animation-delay:.6s}
+.intro-anim>*:nth-child(6){animation-delay:.75s}
+@keyframes rise{to{opacity:1;transform:none}}
+.intro-anim>.hint{animation:rise .9s .9s cubic-bezier(.2,.8,.2,1) forwards,breathe 2.4s 1.8s ease-in-out infinite}
+
+.sweep{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sweep::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,233,168,.3),transparent)}
+#transSlide.go .sweep::before{animation:sweepX 1.4s ease-out}
+@keyframes sweepX{to{left:130%}}
+.ep-medal{position:relative;width:22vmin;height:22vmin;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#b3142f,#4d0611 70%);border:.6vmin solid var(--gold);
+  box-shadow:0 0 0 1vmin rgba(245,201,91,.15),0 0 8vmin rgba(245,201,91,.45)}
+.ep-medal .ring{position:absolute;inset:-2.4vmin;border-radius:50%;border:.35vmin dashed var(--gold);opacity:.7;animation:spin 14s linear infinite}
+.ep-icon{font-size:11vmin;line-height:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.intro-anim>.ep-medal{animation:medalIn 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes medalIn{from{opacity:0;transform:scale(.2) rotate(-200deg)}to{opacity:1;transform:none}}
+.ep-num{font-family:"Bebas Neue",sans-serif;font-size:4.6vmin;letter-spacing:.35em;color:var(--gold-2)}
+.ep-num small{font-size:3vmin;opacity:.6}
+.ep-title{font-size:11vmin}
+.rules{font-size:2.8vmin;max-width:62ch;line-height:1.5;opacity:.92}
+
+/* ---------- manche ---------- */
+.round{width:min(100%,170vmin);display:grid;grid-template-columns:1.05fr 1fr;gap:6vmin;align-items:center}
+.frame{position:relative;aspect-ratio:1/1;width:100%;max-height:72vh;border-radius:4vmin;
+  background:radial-gradient(60% 55% at 50% 42%,rgba(255,233,168,.28),rgba(255,233,168,0) 70%),
+             linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  border:.45vmin solid var(--line);
+  box-shadow:inset 0 0 0 1.2vmin rgba(0,0,0,.18),inset 0 0 0 1.4vmin rgba(245,201,91,.25),0 4vmin 8vmin rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.frame::after{content:"";position:absolute;left:15%;right:15%;bottom:9%;height:6%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+.visual{position:relative;z-index:1;font-size:30vmin;line-height:1;animation:float 4s ease-in-out infinite;
+  filter:drop-shadow(0 2vmin 2vmin rgba(0,0,0,.35));display:flex;align-items:center;justify-content:center;width:82%;height:82%}
+.visual img,.obj img{max-width:100%;max-height:100%;object-fit:contain;border-radius:2vmin}
+@keyframes float{0%,100%{transform:translateY(-1.2vmin) rotate(-2deg)}50%{transform:translateY(1.2vmin) rotate(2deg)}}
+.corner{position:absolute;font-size:5vmin;z-index:2;opacity:.9}
+.corner.tl{top:2vmin;left:2.4vmin}.corner.br{bottom:2vmin;right:2.4vmin}
+
+.info{display:flex;flex-direction:column;gap:2.4vmin}
+.row{display:flex;gap:1.6vmin;align-items:center;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:baseline;gap:1vmin;padding:1vmin 2.6vmin;border-radius:99px;
+  background:linear-gradient(180deg,var(--red),var(--red-2));border:2px solid var(--gold);
+  font-family:"Bebas Neue",sans-serif;font-size:4vmin;letter-spacing:.12em;box-shadow:0 1vmin 3vmin rgba(200,16,46,.35)}
+.badge small{font-size:2.6vmin;opacity:.75}
+.badge.warm{background:linear-gradient(180deg,#22795a,#0d3a28);box-shadow:0 1vmin 3vmin rgba(34,121,90,.35)}
+.tag{font-size:1.9vmin;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-2);border:1px solid var(--line);
+  padding:.8vmin 1.8vmin;border-radius:99px;background:rgba(0,0,0,.22)}
+.tag.weird{color:#ecd0ff;border-color:rgba(200,140,255,.65);background:rgba(120,40,180,.28)}
+.name{font-family:"Playfair Display",serif;font-weight:900;font-size:6.2vmin;line-height:1.05}
+.name.swap{animation:nameIn .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes nameIn{from{opacity:0;transform:translateY(2vmin) scale(.9)}}
+.desc{font-size:2.5vmin;color:var(--muted);line-height:1.5;max-width:60ch}
+.note{font-size:2vmin;color:var(--gold-2);opacity:.8}
+
+/* plaque de prix */
+.plate{position:relative;margin-top:1vmin;padding:2.2vmin 3vmin 2.6vmin;border-radius:3vmin;text-align:center;
+  background:linear-gradient(180deg,#8f0f24 0%,#4d0611 100%);border:.45vmin solid var(--gold);
+  box-shadow:inset 0 0 0 .9vmin rgba(0,0,0,.25),inset 0 0 0 1.1vmin rgba(245,201,91,.35),0 3vmin 6vmin rgba(0,0,0,.5);
+  transition:box-shadow .5s,transform .5s}
+.plate-label{font-size:2.1vmin;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-2);opacity:.9}
+.price{font-family:"Bebas Neue",sans-serif;font-size:12vmin;line-height:1;margin-top:1vmin;letter-spacing:.03em;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 0%,var(--gold-2) 40%,var(--gold) 70%,var(--gold-3) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;
+  filter:drop-shadow(0 .5vmin 0 rgba(0,0,0,.4))}
+.price.long{font-size:8.6vmin}
+.plate.hidden .price{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.02)}}
+.plate.rolling{transform:scale(1.03)}
+.plate.rolling .price{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:translateX(-.25vmin)}50%{transform:translateX(.25vmin)}100%{transform:translateX(-.25vmin)}}
+.plate.done{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.plate.done,.plate.shown{box-shadow:inset 0 0 0 .9vmin rgba(0,0,0,.25),inset 0 0 0 1.1vmin rgba(245,201,91,.35),
+  0 0 0 .6vmin rgba(245,201,91,.25),0 0 8vmin rgba(245,201,91,.55),0 3vmin 6vmin rgba(0,0,0,.5)}
+@keyframes pop{0%{transform:scale(1.03)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.shine::before{content:"";position:absolute;top:-50%;bottom:-50%;width:30%;left:-40%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.plate.done .shine::before{animation:sweep 1.1s .1s ease-out}
+@keyframes sweep{to{left:130%}}
+
+/* photos réelles */
+.media-col{display:flex;flex-direction:column;gap:1.4vmin;min-width:0}
+.media-col .frame{max-height:64vh}
+.frame.has-photo .visual{width:84%;height:84%;background:#fff;border-radius:3vmin;padding:2.4vmin;animation:none;
+  box-shadow:0 2vmin 5vmin rgba(0,0,0,.45),inset 0 0 0 .3vmin rgba(245,201,91,.5);filter:none}
+.frame.has-photo .visual img{width:100%;height:100%;object-fit:contain;border-radius:1vmin}
+.frame.has-photo .obj>span{width:84%;height:84%;background:#fff;border-radius:3vmin;padding:2.4vmin;animation:none;
+  box-shadow:0 2vmin 5vmin rgba(0,0,0,.45),inset 0 0 0 .3vmin rgba(245,201,91,.5);filter:none}
+.frame.has-photo .obj img{width:100%;height:100%;object-fit:contain}
+.source{font-size:1.9vmin;color:var(--muted);text-align:center;line-height:1.4;transition:opacity .6s}
+.source b{color:var(--gold-2);font-weight:600}
+.source.hide{opacity:0}
+.basket-grid{position:relative;z-index:1;width:86%;height:86%;display:grid;grid-template-columns:1fr 1fr;gap:2vmin}
+.bitem{background:#fff;border-radius:2.4vmin;padding:1.4vmin;display:flex;align-items:center;justify-content:center;font-size:10vmin;
+  box-shadow:0 1.4vmin 3.5vmin rgba(0,0,0,.4),inset 0 0 0 .3vmin rgba(245,201,91,.45);animation:bIn .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bIn{from{opacity:0;transform:scale(.6)}}
+.bitem img{width:100%;height:100%;object-fit:contain}
+/* panier */
+.basket{position:relative;z-index:1;width:86%;height:86%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.basket-items{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:.5vmin 2.4vmin;
+  font-size:8.5vmin;line-height:1.1;max-width:92%;margin-bottom:-5vmin;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.35))}
+.basket-items span{display:inline-block;animation:float 4s ease-in-out infinite}
+.basket-base{font-size:24vmin;line-height:1;filter:drop-shadow(0 2vmin 2vmin rgba(0,0,0,.4))}
+.chips{display:flex;flex-wrap:wrap;gap:1vmin}
+.chip{font-size:2.2vmin;padding:.7vmin 1.7vmin;border-radius:99px;background:var(--glass);border:1px solid rgba(255,255,255,.14)}
+
+/* cadeau caché */
+.giftbox{position:relative;z-index:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.gift{font-size:28vmin;line-height:1;animation:wobble 2.4s ease-in-out infinite;filter:drop-shadow(0 2vmin 2vmin rgba(0,0,0,.4))}
+@keyframes wobble{0%,55%,100%{transform:rotate(0)}10%{transform:rotate(-8deg) scale(1.04)}20%{transform:rotate(7deg)}30%{transform:rotate(-5deg)}40%{transform:rotate(3deg)}}
+.qm{position:absolute;font-family:"Playfair Display",serif;font-weight:900;color:var(--gold);font-size:7vmin;opacity:.75;
+  animation:qm 3.2s ease-in-out infinite}
+@keyframes qm{0%,100%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-2vmin) rotate(10deg)}}
+.obj{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28vmin;line-height:1;opacity:0;transform:scale(.2)}
+.obj>span{display:flex;align-items:center;justify-content:center;width:82%;height:82%;animation:float 4s ease-in-out infinite;
+  filter:drop-shadow(0 2vmin 2vmin rgba(0,0,0,.35))}
+.flash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,240,200,.95),rgba(255,233,168,0) 60%)}
+.frame.opened .gift,.frame.opened .qm{animation:giftOut .6s ease-in forwards}
+@keyframes giftOut{to{transform:scale(1.7) rotate(25deg);opacity:0}}
+.frame.opened .obj{animation:objIn .9s .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes objIn{to{opacity:1;transform:scale(1)}}
+.frame.opened .flash{animation:flash 1s .25s ease-out}
+@keyframes flash{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+.clues{list-style:none;display:flex;flex-direction:column;gap:1.2vmin}
+.clues li{display:flex;gap:1.6vmin;align-items:center;padding:1.2vmin 2vmin;border-radius:1.6vmin;font-size:2.5vmin;line-height:1.35;
+  background:var(--glass);border:1px solid rgba(255,255,255,.1);opacity:.35;transform:translateX(2vmin);
+  transition:all .6s cubic-bezier(.2,.8,.2,1)}
+.clues li:not(.on) span{color:transparent;text-shadow:0 0 1.4vmin rgba(255,255,255,.55)}
+.clues li.on{opacity:1;transform:none;border-color:var(--line);background:rgba(245,201,91,.08)}
+.clues li b{flex:none;width:4.4vmin;height:4.4vmin;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,var(--red),var(--red-2));border:2px solid var(--gold);
+  font-family:"Bebas Neue",sans-serif;font-size:2.6vmin;font-weight:400}
+
+/* voyage dans le temps */
+.eras{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vmin;margin-top:1vmin}
+.plate.era{margin-top:0;padding:1.6vmin 1vmin 1.8vmin}
+.plate.era .plate-label{font-family:"Bebas Neue",sans-serif;font-size:4.2vmin;letter-spacing:.15em;opacity:1}
+.plate.era .price{font-size:5.4vmin;margin-top:.4vmin}
+.eur{font-size:1.9vmin;color:var(--gold-2);opacity:0;min-height:2.6vmin;margin-top:.5vmin;transition:opacity .6s}
+.eur.on{opacity:.85}
+
+/* entrée de manche */
+.round.enter .media-col{animation:inL .8s cubic-bezier(.2,.8,.2,1) both}
+.round.enter .info>*{animation:inR .8s cubic-bezier(.2,.8,.2,1) both}
+.round.enter .info>*:nth-child(2){animation-delay:.08s}.round.enter .info>*:nth-child(3){animation-delay:.16s}
+.round.enter .info>*:nth-child(4){animation-delay:.24s}.round.enter .info>*:nth-child(5){animation-delay:.32s}
+@keyframes inL{from{opacity:0;transform:translateX(-6vmin) scale(.96)}}
+@keyframes inR{from{opacity:0;transform:translateX(6vmin)}}
+
+/* progression */
+#progress{position:fixed;bottom:3vmin;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:1.1vmin;align-items:center;transition:opacity .5s}
+#progress i{width:1.3vmin;height:1.3vmin;border-radius:50%;background:rgba(255,255,255,.18);transition:all .4s}
+#progress i.warm{border-radius:.2vmin;transform:rotate(45deg) scale(.85)}
+#progress i.past{background:var(--gold-3)}
+#progress i.now{background:var(--gold);box-shadow:0 0 1.5vmin var(--gold);transform:scale(1.35)}
+#progress i.warm.now{transform:rotate(45deg) scale(1.2)}
+#progress.off{opacity:0}
+
+#help{position:fixed;right:2vmin;bottom:2.4vmin;z-index:12;font-size:1.6vmin;color:var(--muted);opacity:.4}
+#sound{position:fixed;left:2vmin;bottom:2.2vmin;z-index:12;font-size:2.4vmin;opacity:.5}
+
+/* ---------- accueil : QR code ---------- */
+.intro-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:6vmin;align-items:center;width:min(100%,170vmin)}
+#intro .title{font-size:13vmin}
+.join-card{display:flex;flex-direction:column;align-items:center;gap:1.5vmin;padding:3vmin;border-radius:4vmin;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:.45vmin solid var(--line);
+  box-shadow:0 4vmin 8vmin rgba(0,0,0,.45);animation:rise .9s .5s cubic-bezier(.2,.8,.2,1) both}
+.join-title{font-family:"Bebas Neue",sans-serif;font-size:4.4vmin;letter-spacing:.12em;color:var(--gold-2)}
+.qr{width:32vmin;height:32vmin;background:#fff;border-radius:2vmin;padding:1vmin;box-shadow:0 0 0 .6vmin var(--gold),0 0 6vmin rgba(245,201,91,.35)}
+.qr svg{width:100%;height:100%;display:block}
+.qr.off{display:grid;place-items:center;color:#333;font-size:2vmin;text-align:center;padding:3vmin}
+.join-url{font-size:2.2vmin;font-weight:600;text-align:center;word-break:break-all}
+.join-wifi{font-size:2vmin;color:var(--muted)}
+.join-count{font-size:2.4vmin;color:var(--muted)} .join-count b{color:var(--gold);font-size:3.6vmin;font-family:"Bebas Neue",sans-serif;letter-spacing:.05em}
+.players{display:flex;flex-wrap:wrap;justify-content:center;gap:.8vmin;max-height:13vmin;overflow:hidden}
+.players span{font-size:1.9vmin;padding:.5vmin 1.3vmin;border-radius:99px;background:rgba(245,201,91,.14);border:1px solid var(--line);
+  animation:popIn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes popIn{from{transform:scale(.3);opacity:0}}
+
+/* panneau de droite (réponses / classement complet) */
+#side{position:fixed;top:10.5vmin;bottom:7.5vmin;right:2.5vmin;width:min(25vw,56vmin);z-index:12;display:flex;flex-direction:column;gap:1.3vmin;
+  padding:2.2vmin;border-radius:3vmin;background:linear-gradient(160deg,rgba(13,59,44,.85),rgba(6,26,19,.85));border:.35vmin solid var(--line);
+  box-shadow:0 3vmin 6vmin rgba(0,0,0,.45);transform:translateX(130%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+body.with-side #side{transform:none}
+body.with-side #intro,body.with-side #roundSlide,body.with-side #rankSlide{padding-right:calc(min(25vw,56vmin) + 6vmin);padding-left:4vmin}
+body.with-side .round{gap:4vmin}
+#side h3{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:3.4vmin;letter-spacing:.1em;color:var(--gold-2);
+  display:flex;justify-content:space-between;align-items:baseline;gap:1vmin}
+#side h3 b{font-size:4.4vmin;color:var(--gold);font-weight:400}
+.sbar{height:1vmin;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;flex:none}
+.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-3),var(--gold));transition:width .5s}
+.slist{flex:1;overflow:hidden;min-height:0}
+.slist-inner{display:flex;flex-direction:column;gap:.7vmin;padding-bottom:1vmin}
+.sgroup{font-size:1.6vmin;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin:.8vmin 0 .2vmin}
+.sp{display:flex;align-items:center;gap:1.2vmin;padding:.8vmin 1.3vmin;border-radius:1.2vmin;font-size:2.2vmin;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.sp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp .ic{flex:none;width:2.8vmin;height:2.8vmin;border-radius:50%;display:grid;place-items:center;font-size:1.6vmin;font-weight:700}
+.sp.wait{color:var(--muted)} .sp.wait .ic{border:.3vmin dashed rgba(255,255,255,.45);animation:spin 5s linear infinite}
+.sp.ok{background:rgba(62,224,122,.1);border-color:rgba(62,224,122,.4)} .sp.ok .ic{background:#2fbf68;color:#fff}
+.sp.lobby .ic{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#3a2600}
+.sp.new{animation:okPop .7s}
+@keyframes okPop{40%{transform:scale(1.06);box-shadow:0 0 3vmin rgba(62,224,122,.7)}}
+.slist.dense .slist-inner{display:grid;grid-template-columns:1fr 1fr;gap:.6vmin}
+.slist.dense .sgroup{grid-column:1/-1} .slist.dense .sp{font-size:1.8vmin;padding:.6vmin 1vmin}
+.sempty{font-size:2.1vmin;color:var(--muted);text-align:center;padding:4vmin 1vmin;line-height:1.5}
+
+/* ---------- classement ---------- */
+.rank-wrap{width:min(100%,170vmin);display:flex;flex-direction:column;gap:3vmin}
+.rank-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1vmin 3vmin;flex-wrap:wrap}
+.rank-head .info{gap:1.4vmin}
+.rank-head .name{font-size:5.2vmin}
+.rank-price{font-size:2.4vmin;color:var(--muted)}
+.rank-price b{display:block;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:6.4vmin;line-height:1;color:var(--gold);letter-spacing:.03em}
+.rank-body{display:grid;grid-template-columns:1fr;justify-items:center}
+.rank-body .podium{width:min(100%,100vmin)}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vmin;align-items:end;min-height:40vmin}
+.step{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;gap:.6vmin}
+.step .pname,.step .pans{opacity:0;animation:rise .6s var(--d) forwards}
+.step .pname{font-weight:600;font-size:2.6vmin;line-height:1.2}
+.step .pans{font-size:2vmin;color:var(--muted);margin-bottom:.6vmin}
+.step .block{width:100%;border-radius:2vmin 2vmin 0 0;display:flex;flex-direction:column;align-items:center;padding-top:1.4vmin;
+  border:.4vmin solid var(--gold);border-bottom:none;transform-origin:bottom;animation:grow .9s var(--d) cubic-bezier(.2,1.2,.4,1) both;
+  box-shadow:0 0 5vmin rgba(0,0,0,.35)}
+.step .medal{font-size:6vmin;line-height:1}
+.step .pts{font-family:"Bebas Neue",sans-serif;font-size:4vmin;color:#fff;text-shadow:0 .3vmin 0 rgba(0,0,0,.35)}
+.step.p1 .block{height:24vmin;background:linear-gradient(180deg,#d9a935,#6b4a0f)}
+.step.p2 .block{height:17vmin;background:linear-gradient(180deg,#b6bfca,#4a515c);border-color:#dfe6ee}
+.step.p3 .block{height:12vmin;background:linear-gradient(180deg,#c07a3f,#5a3418);border-color:#e3a36b}
+.step.empty .block{opacity:.25}
+@keyframes grow{from{transform:scaleY(0)}}
+.rank-list{display:flex;flex-direction:column;gap:.8vmin}
+.rrow{display:grid;grid-template-columns:4.4vmin 1fr auto;column-gap:1.3vmin;row-gap:.1vmin;align-items:center;padding:.8vmin 1.3vmin;border-radius:1.2vmin;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:2.2vmin;animation:rowIn .5s var(--d) both}
+.rrow .rk{grid-row:span 2}
+.rrow .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.none{opacity:.5}
+@keyframes rowIn{from{opacity:0;transform:translateX(4vmin)}}
+.rrow .rk{font-family:"Bebas Neue",sans-serif;font-size:3vmin;color:var(--gold)}
+.rrow .an{grid-column:2/4;color:var(--muted);font-size:1.7vmin;line-height:1.3}
+.rrow .pt{font-weight:700;color:var(--gold-2);text-align:right}
+.rank-more,.rank-count{font-size:2vmin;color:var(--muted);text-align:center;margin-top:1.6vmin}
+.rank-empty{text-align:center;font-size:3.2vmin;color:var(--muted);padding:10vmin 0}
+
+@media (max-aspect-ratio:1/1){
+  .intro-grid,.rank-body{grid-template-columns:1fr}
+  .round{grid-template-columns:1fr;gap:3vmin}
+  .frame{width:62%;justify-self:center}
+  .info{align-items:center;text-align:center}
+  .row{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.visual,.bulb,.gift,.qm{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="garland"></div>
+
+<!-- INTRO -->
+<section class="slide" id="intro">
+  <div class="intro-grid">
+    <div class="center">
+      <div class="script">Édition de Noël</div>
+      <h1 class="title">LE JUSTE<br>PRIX</h1>
+      <div class="divider">✦ ❄ ✦</div>
+      <div class="subtitle" id="introSub"></div>
+      <div class="hint">Appuyez sur <kbd>Espace</kbd> pour commencer</div>
+    </div>
+    <div class="join-card">
+      <div class="join-title">📱 Scannez pour jouer</div>
+      <div class="qr" id="qr"></div>
+      <div class="join-url" id="joinUrl"></div>
+      <div class="join-wifi" id="joinWifi"></div>
+      <div class="join-count"><b id="nbPlayers">0</b> joueur(s) connecté(s)</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSITION ENTRE ÉPREUVES -->
+<section class="slide" id="transSlide">
+  <div class="sweep"></div>
+  <div class="center" id="transBox"></div>
+</section>
+
+<!-- MANCHE -->
+<section class="slide" id="roundSlide">
+  <div class="round" id="round"></div>
+</section>
+
+<!-- CLASSEMENT DE LA MANCHE -->
+<section class="slide" id="rankSlide">
+  <div class="rank-wrap" id="rankBox"></div>
+</section>
+<aside id="side"><h3 id="sideTitle"></h3><div class="sbar" id="sideBar"><i></i></div><div class="slist" id="slist"><div class="slist-inner" id="slistInner"></div></div></aside>
+
+<!-- FIN -->
+<section class="slide" id="outro">
+  <div class="center">
+    <div class="script">Merci d'avoir joué !</div>
+    <h1 class="title">JOYEUX<br>NOËL</h1>
+    <div class="divider">✦ 🎄 ✦</div>
+    <div class="subtitle">Et bonnes fêtes de fin d'année</div>
+  </div>
+</section>
+
+<div id="progress"></div>
+<div id="sound" title="Son (M)">🔊</div>
+<div id="help">→ / Espace : suivant · ← : retour · F : plein écran · M : son · Maj+R (accueil) : nouvelle partie</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ===================================================================
+   ✏️  LES ÉPREUVES — modifiez librement textes, objets et prix.
+   - prix   : nombre en euros (12.5 = 12,50 €).
+   - image  : photo dans le dossier public/images.
+   - source : magasin / site où le prix a été relevé (affiché sous la photo).
+   - Prix relevés le 20 décembre 2026 sur les sites indiqués.
+   - Voyage dans le temps : prix de 1970 et 2000 convertis des francs
+     (1 € = 6,55957 F) à partir de la base Fourastié-Sauvy (prix moyens en France).
+   - chauffe:true = manche d'essai / de chauffe.
+   =================================================================== */
+const RELEVE = "relevé le 20/12/2026";
+const EPREUVES = [
+  {
+    titre:"Le Juste Prix", icone:"🏷️", chauffe:"Manche d'essai",
+    regle:"Un objet apparaît à l'écran. Tapez sur votre téléphone le prix que vous pensez être le bon : le joueur le plus proche remporte la manche !",
+    manches:[
+      { type:"prix", chauffe:true, tag:"Épicerie", nom:"Nutella — le pot de 1 kg", desc:"Le pot géant de la célèbre pâte à tartiner, en édition de Noël.",
+        prix:7.49, emoji:"🍫", image:"images/nutella.jpg", source:"Carrefour.fr" },
+      { type:"prix", tag:"High-tech", nom:"Apple AirPods 5", desc:"Les écouteurs sans fil d'Apple (modèle de base, réduction active du bruit, boîtier de charge USB-C).",
+        prix:149.00, emoji:"🎧", image:"images/airpods.jpg", source:"Apple Store (apple.com/fr)" },
+      { type:"prix", tag:"Prêt-à-porter", nom:"Doudoune The North Face 1996 Retro Nuptse", desc:"La doudoune iconique des années 90, modèle homme.",
+        prix:350.00, emoji:"🧥", image:"images/nuptse.jpg", source:"The North Face (boutique officielle FR)" },
+      { type:"prix", tag:"Automobile", nom:"Dacia Sandero Essential TCe 100", desc:"Voiture neuve, version d'entrée de gamme : essence, 100 ch, boîte manuelle.",
+        prix:13990.00, emoji:"🚗", image:"images/sandero.jpg", source:"Dacia France (dacia.fr), prix catalogue" },
+      { type:"panier", tag:"Panier garni", nom:"Le panier du réveillon", prix:78.37, source:"Carrefour.fr",
+        contenu:[
+          { emoji:"🍾", nom:"Champagne Moët & Chandon Brut Impérial 75 cl", image:"images/moet.jpg" },
+          { emoji:"🦆", nom:"Foie gras entier de canard Labeyrie 230 g", image:"images/foiegras.jpg" },
+          { emoji:"🐟", nom:"Saumon fumé Labeyrie Écosse, 4 tranches", image:"images/saumon.jpg" },
+          { emoji:"🍫", nom:"Ferrero Rocher, boîte de 16", image:"images/ferrero.jpg" },
+        ] },
+      { type:"prix", insolite:true, tag:"Objet insolite", nom:"Tente bulle gonflable transparente 3 m", desc:"Pour dormir sous les étoiles… à l'abri ! Livrée avec son ventilateur et sa pompe (Quali Home).",
+        prix:909.99, emoji:"🫧", image:"images/tente.jpg", source:"Castorama.fr (prix promo)" },
+      { type:"prix", insolite:true, tag:"Objet insolite", nom:"Machine à neige Eurolite Snow 3001", desc:"Elle fait tomber de la (fausse) neige sur commande. 700 W, télécommande filaire.",
+        prix:88.00, emoji:"❄️", image:"images/neige.jpg", source:"Thomann.fr" },
+    ]
+  },
+  {
+    titre:"Le Cadeau Caché", icone:"🎁", chauffe:"Manche de chauffe",
+    regle:"Des indices décrivent un cadeau mystère. Devinez de quoi il s'agit… puis tapez son prix sur votre téléphone !",
+    manches:[
+      { type:"cadeau", chauffe:true, nom:"Le Petit Prince (Folio, Gallimard)", prix:7.50, emoji:"📖", image:"images/petitprince.jpg", source:"Gallimard (prix unique du livre)",
+        indices:["Je suis né en 1943… à New York, mais je parle français.","On me lit à l'école, et on me relit à tout âge.","Dans mes pages vivent un renard, une rose et un aviateur.","« S'il vous plaît… dessine-moi un mouton ! »"] },
+      { type:"cadeau", nom:"Thermomix TM7 (Vorwerk)", prix:1599.00, emoji:"🥣", image:"images/thermomix.jpg", source:"Vorwerk (boutique officielle)",
+        indices:["Je vis dans la cuisine.","Je hache, je mixe, je pèse… et je cuis en même temps.","J'ai un grand écran tactile et des milliers de recettes.","On me découvre souvent lors d'une démonstration à domicile."] },
+      { type:"cadeau", nom:"Console Nintendo Switch 2", prix:499.99, emoji:"🎮", image:"images/switch2.jpg", source:"Nintendo Store (store.nintendo.com)",
+        indices:["Je fais le bonheur des petits… et des grands enfants.","On peut me brancher à la télé ou m'emporter partout.","Mes deux manettes se détachent sur les côtés.","Je suis sortie en 2025, et mon héros moustachu porte une casquette rouge."] },
+      { type:"cadeau", nom:"Chanel N°5, eau de parfum 100 ml", prix:176.00, emoji:"🌸", image:"images/chanel.jpg", source:"Chanel (chanel.com/fr)",
+        indices:["Je suis né en 1921.","On me porte sans jamais me voir.","Marilyn Monroe disait ne porter que moi pour dormir.","Je vis dans un flacon carré signé d'une grande maison parisienne."] },
+      { type:"cadeau", nom:"Barbecue Weber Master-Touch GBS E-5750 (57 cm)", prix:299.00, emoji:"🔥", image:"images/weber.jpg", source:"Weber (boutique officielle FR)",
+        indices:["Je préfère l'été à l'hiver.","Je suis rond, noir, et j'ai un couvercle.","Je fonctionne au charbon de bois.","Grâce à moi, les saucisses grillent dans le jardin."] },
+    ]
+  },
+  {
+    titre:"Voyage dans le temps", icone:"⏳", chauffe:"Manche de chauffe",
+    regle:"Combien coûtait cet objet en 1970, en 2000… et aujourd'hui ? Tapez les trois prix sur votre téléphone, en euros (les anciens prix en francs ont été convertis).",
+    manches:[
+      { type:"temps", chauffe:true, nom:"Un camembert", desc:"Le camembert de 250 g (aujourd'hui : Président).", emoji:"🧀", image:"images/camembert.jpg",
+        prix1970:0.37, prix2000:1.55, prix2026:1.89, source:"1970 et 2000 : base Fourastié-Sauvy · 2026 : Carrefour.fr" },
+      { type:"temps", nom:"Le journal Le Figaro", desc:"Le quotidien acheté au kiosque, un jour de semaine.", emoji:"📰", image:"images/figaro.jpg",
+        prix1970:0.08, prix2000:1.07, prix2026:3.90, source:"1970 et 2000 : base Fourastié-Sauvy · 2026 : prix kiosque (mind Media)" },
+      { type:"temps", nom:"Un ticket de métro parisien", desc:"Le ticket à l'unité, plein tarif.", emoji:"🎫", image:"images/ticket.jpg",
+        prix1970:0.11, prix2000:0.77, prix2026:2.55, source:"1970 et 2000 : base Fourastié-Sauvy · 2026 : Île-de-France Mobilités" },
+      { type:"temps", nom:"Une plaquette de beurre", desc:"Beurre doux, plaquette de 250 g (aujourd'hui : Président).", emoji:"🧈", image:"images/beurre.jpg",
+        prix1970:0.46, prix2000:1.40, prix2026:2.79, source:"1970 et 2000 : base Fourastié-Sauvy · 2026 : Carrefour.fr" },
+      { type:"temps", nom:"Une consultation chez le médecin généraliste", desc:"Le tarif de base de la consultation (secteur 1).", emoji:"🩺", image:"images/stetho.jpg",
+        prix1970:2.42, prix2000:17.53, prix2026:30.00, source:"1970 : Fourastié-Sauvy · 2000 : 115 F (Assemblée nationale) · 2026 : Assurance maladie" },
+    ]
+  },
+];
+
+/* Nom du Wi-Fi à afficher sous le QR code (facultatif), ex. "Livebox-1234" */
+const WIFI = "";
+
+/* ---------------- construction du déroulé ---------------- */
+const slides = [{t:"intro"}];
+EPREUVES.forEach((ep,ei)=>{
+  slides.push({t:"trans",ep,ei});
+  const total = ep.manches.filter(m=>!m.chauffe).length; let n = 0;
+  ep.manches.forEach((m,mi)=>{
+    const r = {t:"round",ep,ei,m,mi, key:`${ei}-${mi}`, label:m.chauffe?ep.chauffe:`Manche ${++n}`, total:m.chauffe?0:total};
+    slides.push(r, {...r, t:"rank"});        // chaque manche est suivie de son classement
+  });
+});
+slides.push({t:"outro"});
+
+/* ---------------- liaison avec le serveur (téléphones) ---------------- */
+const ONLINE = location.protocol.startsWith("http");
+const net = {
+  post(p,d){ if(!ONLINE) return Promise.resolve(null);
+    return fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).then(r=>r.json()).catch(()=>null); },
+  get(p){ if(!ONLINE) return Promise.resolve(null); return fetch(p,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null); },
+};
+let hostInfo = {players:[],answered:0}, locked = false;
+function publicRound(s){
+  const m = s.m;
+  return { key:s.key, label:s.label, chauffe:!!m.chauffe, epreuve:s.ep.titre, type:m.type,
+    nom: m.type==="cadeau" ? "Cadeau mystère" : m.nom,
+    emoji: m.type==="cadeau" ? "🎁" : m.type==="panier" ? "🧺" : (m.emoji||"🎁"),
+    image: m.type==="cadeau" ? "" : m.type==="panier" ? ((m.contenu[0]||{}).image||"") : (m.image||""),
+    fields: m.type==="temps"
+      ? [{label:"En 1970",unit:"€"},{label:"En 2000",unit:"€"},{label:"En 2026",unit:"€"}]
+      : [{label:"Votre prix",unit:"€"}] };
+}
+function connectHost(){
+  if(!ONLINE) return;
+  const es = new EventSource("/api/events?role=host");
+  es.onmessage = e => { hostInfo = JSON.parse(e.data); updateLobby(); updateAnswers(); };
+}
+function loadJoinInfo(){
+  const qr = $("qr");
+  $("joinWifi").textContent = WIFI ? `Wi-Fi : ${WIFI}` : "Connectez-vous au Wi-Fi de la maison";
+  net.get("/api/host/info").then(d=>{
+    if(d && d.qr){ qr.classList.remove("off"); qr.innerHTML = d.qr; $("joinUrl").textContent = d.joinUrl.replace(/^https?:\/\//,""); }
+    else { qr.classList.add("off"); qr.textContent = "Lancez le serveur (lancer.sh) puis ouvrez http://localhost:3000 pour afficher le QR code."; }
+  });
+}
+function updateLobby(){
+  const ps = hostInfo.players||[];
+  $("nbPlayers").textContent = ps.length;
+
+}
+let prevAnswered = new Set(), rankRows = null;
+function updateAnswers(){
+  const s = slides[cur], on = ONLINE && (s.t==="intro"||s.t==="round"||s.t==="rank");
+  document.body.classList.toggle("with-side", on);
+  if(!on) return;
+  if(s.t==="intro") return renderSideLobby();
+  if(s.t==="rank") return renderSideRank();
+  const ps = hostInfo.players||[], done = new Set(hostInfo.answeredIds||[]);
+  const ok = ps.filter(p=>done.has(p.id)), wait = ps.filter(p=>!done.has(p.id));
+  $("sideTitle").innerHTML = `${locked?"🔒 Réponses fermées":"📱 Réponses"} <b>${ok.length} / ${ps.length}</b>`;
+  $("sideBar").style.display = "";
+  $("sideBar").firstElementChild.style.width = ps.length ? `${ok.length/ps.length*100}%` : "0";
+  $("slist").classList.toggle("dense", ps.length>14);
+  const row = (p,cls) => `<div class="sp ${cls}${cls==="ok"&&!prevAnswered.has(p.id)?" new":""}"><span class="ic">${cls==="ok"?"✓":""}</span><span>${esc(p.prenom)} ${esc(p.nom)}</span></div>`;
+  $("slistInner").innerHTML = !ps.length ? `<div class="sempty">Aucun joueur connecté.<br>Scannez le QR code de l'accueil !</div>` :
+    (wait.length?`<div class="sgroup">⏳ En attente · ${wait.length}</div>${wait.map(p=>row(p,"wait")).join("")}`:`<div class="sgroup">🎉 Tout le monde a répondu !</div>`) +
+    (ok.length?`<div class="sgroup">✓ Ont répondu · ${ok.length}</div>${ok.map(p=>row(p,"ok")).join("")}`:"");
+  prevAnswered = done;
+}
+let prevLobby = null;
+function renderSideLobby(){
+  const ps = (hostInfo.players||[]).slice().reverse();      // les derniers arrivés en haut
+  $("sideTitle").innerHTML = `👥 Joueurs connectés <b>${ps.length}</b>`;
+  $("sideBar").style.display = "none";
+  $("slist").classList.toggle("dense", ps.length>14);
+  $("slistInner").innerHTML = !ps.length ? `<div class="sempty">En attente des joueurs…<br>Scannez le QR code pour rejoindre la partie !</div>` :
+    `<div class="sgroup">⏳ Prêts à jouer</div>` + ps.map(p=>`<div class="sp lobby${prevLobby&&!prevLobby.has(p.id)?" new":""}">
+      <span class="ic">${esc((p.prenom||"?").slice(0,1).toUpperCase())}</span><span>${esc(p.prenom)}${p.nom?" "+esc(p.nom):""}</span></div>`).join("");
+  prevLobby = new Set(ps.map(p=>p.id));
+}
+function renderSideRank(){
+  $("sideBar").style.display = "none";
+  $("slist").classList.remove("dense");
+  if(!rankRows){ $("sideTitle").innerHTML = "📋 Les réponses"; $("slistInner").innerHTML = `<div class="sempty">Calcul…</div>`; return; }
+  const rest = rankRows.slice(3), ids = new Set(rankRows.map(r=>r.id));
+  const none = (hostInfo.players||[]).filter(p=>!ids.has(p.id));
+  $("sideTitle").innerHTML = `📋 Les réponses <b>${rankRows.length}</b>`;
+  $("slistInner").innerHTML = (rest.length ? `<div class="sgroup">À partir de la 4ᵉ place</div>` + rest.map((r,i)=>`<div class="rrow" style="--d:${1.2+Math.min(i,12)*.07}s">
+      <span class="rk">${r.rank}</span><span class="nm">${esc(r.prenom)} ${esc(r.nom)}</span><span class="pt">${r.score} pts</span>
+      <span class="an">${esc(r.answerText)} · ${esc(r.gapText)}</span></div>`).join("")
+    : `<div class="sempty">${rankRows.length?"Tous les joueurs sont sur le podium !":"Aucune réponse."}</div>`) +
+    (none.length ? `<div class="sgroup">Pas de réponse · ${none.length}</div>` + none.map(p=>`<div class="rrow none" style="--d:1.6s"><span class="rk">–</span><span class="nm">${esc(p.prenom)} ${esc(p.nom)}</span><span class="pt"></span></div>`).join("") : "");
+}
+/* défilement automatique du panneau quand la liste dépasse */
+let scrollRun = 0;
+function autoScroll(el){
+  const my = ++scrollRun; let pos = 0, dir = 1, last = performance.now(), pause = last + 3000; el.scrollTop = 0;
+  (function f(now){
+    if(my!==scrollRun) return;
+    const max = el.scrollHeight - el.clientHeight;
+    if(max>2 && now>pause){
+      pos += dir*(now-last)*(dir>0?.03:.15);
+      if(pos>=max){ pos=max; dir=-1; pause=now+3000; } else if(pos<=0){ pos=0; dir=1; pause=now+3000; }
+      el.scrollTop = pos;
+    } else if(max<=2) pos = 0;
+    last = now; requestAnimationFrame(f);
+  })(last);
+}
+
+/* ---------------- calcul des scores ---------------- */
+function prices(m){ return m.type==="temps" ? [m.prix1970,m.prix2000,m.prix2026] : [m.prix]; }
+function units(m){ return prices(m).map(()=>"€"); }
+const fmtU = v => fmtEur(v);
+function scoreRound(m, answers){
+  const P = prices(m), U = units(m);
+  const rows = answers.map(a=>{
+    const precs = P.map((p,i)=>Math.max(0,1-Math.abs((a.values[i]??0)-p)/p));
+    const score = Math.round(1000*precs.reduce((x,y)=>x+y,0)/precs.length);
+    const answerText = a.values.map((v,i)=>fmtU(v,U[i])).join(" · ");
+    let gapText;
+    if(P.length===1){ const g=a.values[0]-P[0]; gapText = g===0 ? "Pile poil ! 🎯" : `${g>0?"+":"−"}${fmtEur(Math.abs(g))} (${Math.round(Math.abs(g)/P[0]*100)} %)`; }
+    else { const avg = Math.round(P.reduce((s,p,i)=>s+Math.abs(a.values[i]-p)/p,0)/P.length*100); gapText = avg===0?"Pile poil sur les 3 ! 🎯":`écart moyen sur les 3 prix : ${avg} %`; }
+    return {...a, score, answerText, gapText};
+  });
+  rows.sort((x,y)=>y.score-x.score || x.t-y.t);
+  rows.forEach((r,i)=>r.rank=i+1);
+  return { rows, priceText: P.map((p,i)=>fmtU(p,U[i])).join(" · ") };
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const EUR = new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
+const NUM = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtEur = v => EUR.format(v);
+
+let cur = 0, step = 0, busy = false, runId = 0;
+const nbRounds = slides.filter(s=>s.t==="round").length;
+$("introSub").textContent = `${EPREUVES.length} épreuves · ${nbRounds} manches`;
+
+/* ---------------- affichage ---------------- */
+function restart(el,cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function media(m){ return m.image ? `<img src="${esc(m.image)}" alt="${esc(m.nom)}" onerror="this.replaceWith(document.createTextNode('${esc(m.emoji||"🎁")}'))">` : esc(m.emoji||"🎁"); }
+function srcLine(m, hidden){ return m.source ? `<div class="source${hidden?" hide":""}" id="source">📍 Source : <b>${esc(m.source)}</b>${m.type==="temps"?"":` · prix ${RELEVE}`}</div>` : ""; }
+function photoFrame(m, inner){ return `<div class="media-col"><div class="frame${m.image?" has-photo":""}"><span class="corner tl">❄</span><span class="corner br">✦</span>${inner}</div>${srcLine(m)}</div>`; }
+function maxSteps(m){ return m.type==="cadeau" ? m.indices.length+1 : m.type==="temps" ? 3 : 1; }
+
+function show(){
+  runId++; busy = false; step = 0; locked = false; rankRows = null; prevAnswered = new Set((hostInfo.answeredIds)||[]); autoScroll($("slist"));
+  document.querySelectorAll(".slide").forEach(s=>s.classList.remove("active"));
+  const s = slides[cur];
+  if(s.t==="intro"){ $("intro").classList.add("active"); restart($("intro").querySelector(".center"),"intro-anim"); net.post("/api/host/phase",{phase:"lobby"}); }
+  else if(s.t==="outro"){ $("outro").classList.add("active"); restart($("outro").querySelector(".center"),"intro-anim"); setTimeout(finale,500); net.post("/api/host/phase",{phase:"end"}); }
+  else if(s.t==="trans"){ renderTrans(s); net.post("/api/host/phase",{phase:"transition",round:{key:"t"+s.ei,epreuve:s.ep.titre}}); }
+  else if(s.t==="rank") renderRank(s);
+  else { renderRound(s); net.post("/api/host/phase",{phase:"question",round:publicRound(s)}); }
+  updateAnswers();
+  // progression : une pastille par manche de l'épreuve en cours
+  const prog = $("progress");
+  if(s.t==="round"||s.t==="trans"||s.t==="rank"){
+    prog.classList.remove("off");
+    prog.innerHTML = s.ep.manches.map((m,i)=>{
+      const st = s.t!=="trans" ? (i<s.mi?"past":i===s.mi?"now":"") : "";
+      return `<i class="${m.chauffe?"warm ":""}${st}"></i>`;
+    }).join("");
+  } else prog.classList.add("off");
+}
+
+function renderTrans(s){
+  const box = $("transBox");
+  box.innerHTML = `
+    <div class="ep-medal"><div class="ring"></div><div class="ep-icon">${esc(s.ep.icone)}</div></div>
+    <div class="ep-num">Épreuve ${s.ei+1} <small>/ ${EPREUVES.length}</small></div>
+    <h1 class="title ep-title">${esc(s.ep.titre)}</h1>
+    <div class="divider">✦ ❄ ✦</div>
+    <p class="rules">${esc(s.ep.regle)}</p>
+    <div class="hint">Appuyez sur <kbd>Espace</kbd> pour lancer l'épreuve</div>`;
+  const sl = $("transSlide"); sl.classList.add("active");
+  restart(sl,"go"); restart(box,"intro-anim");
+  sfx.whoosh();
+  setTimeout(()=>{ if(slides[cur]===s){ const r=box.querySelector(".ep-medal").getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,90,true); } },650);
+}
+
+function renderRound(s){
+  const m = s.m, ep = s.ep;
+  const badge = `<div class="badge${m.chauffe?" warm":""}">${esc(s.label)}${s.total?`<small>/ ${s.total}</small>`:""}</div>`;
+  const tagTxt = m.tag || ep.titre;
+  const head = `<div class="row">${badge}<div class="tag${m.insolite?" weird":""}">${m.insolite?"🤪 ":""}${esc(tagTxt)}</div></div>`;
+  const plate = `<div class="plate hidden" id="plate"><div class="shine"></div>
+      <div class="plate-label" id="plateLabel">Quel est le juste prix ?</div><div class="price${(m.prix||0)>=1000?" long":""}" id="price">? ? ?</div></div>`;
+  let frame, info;
+
+  if(m.type==="panier"){
+    frame = photoFrame(m, `<div class="basket-grid n${m.contenu.length}">${m.contenu.map((c,i)=>`<div class="bitem" style="animation-delay:${i*.12}s">${c.image?`<img src="${esc(c.image)}" alt="${esc(c.nom)}">`:`<span>${esc(c.emoji)}</span>`}</div>`).join("")}</div>`);
+    info = `${head}<h2 class="name">${esc(m.nom)}</h2>
+      <div class="chips">${m.contenu.map(c=>`<span class="chip">${esc(c.emoji)} ${esc(c.nom)}</span>`).join("")}</div>${plate}`;
+  }
+  else if(m.type==="cadeau"){
+    const qms = [[12,18],[78,14],[8,72],[82,70]].map(([x,y],i)=>`<span class="qm" style="left:${x}%;top:${y}%;animation-delay:${-i*.8}s">?</span>`).join("");
+    frame = `<div class="media-col"><div class="frame${m.image?" has-photo":""}" id="frame"><span class="corner tl">❄</span><span class="corner br">✦</span>
+      <div class="giftbox">${qms}<div class="gift">🎁</div><div class="obj"><span>${media(m)}</span></div></div><div class="flash"></div></div>${srcLine(m,true)}</div>`;
+    info = `${head}<h2 class="name" id="name">Quel est ce cadeau ?</h2>
+      <ol class="clues" id="clues">${m.indices.map((c,i)=>`<li class="${i===0?"on":""}"><b>${i+1}</b><span>${esc(c)}</span></li>`).join("")}</ol>${plate}`;
+  }
+  else if(m.type==="temps"){
+    frame = photoFrame(m, `<div class="visual">${media(m)}</div>`);
+    info = `${head}<h2 class="name">${esc(m.nom)}</h2>
+      ${m.desc?`<p class="desc">${esc(m.desc)}</p>`:""}
+      <div class="eras">${["1970","2000","2026"].map(y=>`<div class="plate era hidden"><div class="shine"></div>
+        <div class="plate-label">${y}</div><div class="price">?</div></div>`).join("")}</div>
+      <div class="note">Tous les prix sont en euros (francs convertis)</div>`;
+  }
+  else { // prix (classique / insolite)
+    frame = photoFrame(m, `<div class="visual">${media(m)}</div>`);
+    info = `${head}<h2 class="name">${esc(m.nom)}</h2>${m.desc?`<p class="desc">${esc(m.desc)}</p>`:""}${plate}`;
+  }
+  const round = $("round");
+  round.innerHTML = frame + `<div class="info">${info}</div>`;
+  $("roundSlide").classList.add("active");
+  restart(round,"enter");
+}
+
+/* ---------------- étapes d'une manche ---------------- */
+function lockStep(m){ return m.type==="cadeau" ? m.indices.length : 1; }  // cadeau : on ferme à l'ouverture du paquet
+
+/* ---------------- classement de la manche ---------------- */
+async function renderRank(s){
+  const box = $("rankBox"), m = s.m, my = runId;
+  $("rankSlide").classList.add("active");
+  box.innerHTML = `<div class="rank-empty">Calcul du classement…</div>`;
+  const d = await net.get(`/api/host/answers?key=${encodeURIComponent(s.key)}`);
+  if(my!==runId) return;
+  const { rows, priceText } = scoreRound(m, d ? d.answers : []);
+  const nbPlayers = d ? d.players : 0;
+  rankRows = rows; updateAnswers();
+  const head = `<div class="rank-head">
+      <div class="info"><div class="row"><div class="badge">🏆 Classement</div><div class="tag">${esc(s.label)} · ${esc(s.ep.titre)}</div></div>
+        <h2 class="name">${esc(m.nom)}</h2></div>
+      <div class="rank-price">Le juste prix<b>${esc(priceText)}</b></div></div>`;
+  if(!rows.length){
+    box.innerHTML = head + `<div class="rank-empty">${ONLINE?"Personne n'a répondu à cette manche 🙈":"Classement indisponible : lancez le serveur (lancer.sh) pour jouer avec les téléphones."}</div>`;
+  } else {
+    const delays = {1:".9s",2:".5s",3:".2s"};
+    const podStep = (r,place) => r
+      ? `<div class="step p${place}" style="--d:${delays[place]}"><div class="pname">${esc(r.prenom)} ${esc(r.nom)}</div><div class="pans">${esc(r.answerText)}</div>
+          <div class="block"><div class="medal">${["🥇","🥈","🥉"][place-1]}</div><div class="pts">${r.score} pts</div></div></div>`
+      : `<div class="step p${place} empty" style="--d:${delays[place]}"><div class="block"></div></div>`;
+    box.innerHTML = head + `<div class="rank-body">
+        <div class="podium">${podStep(rows[1],2)}${podStep(rows[0],1)}${podStep(rows[2],3)}</div>
+        <div class="rank-count">${rows.length} réponse(s) sur ${nbPlayers} joueur(s) · 1000 pts = prix exact</div></div>`;
+    setTimeout(()=>{ if(my!==runId) return; const p=box.querySelector(".step.p1 .block"); if(p){ const r=p.getBoundingClientRect(); burst(r.left+r.width/2,r.top,140); sfx.fanfare(true); } },1400);
+  }
+  // envoie à chaque joueur son propre résultat
+  const results = {};
+  rows.forEach(r=>results[r.id]={rank:r.rank,total:rows.length,score:r.score,answerText:r.answerText,priceText,gapText:r.gapText});
+  await net.post("/api/host/results",{key:s.key,results});
+  if(my===runId) net.post("/api/host/phase",{phase:"results",round:publicRound(s)});
+}
+
+function doStep(s,k){
+  const m = s.m;
+  if(k===lockStep(m)){ locked = true; net.post("/api/host/phase",{phase:"locked",round:publicRound(s)}); updateAnswers(); }
+  if(m.type==="prix"||m.type==="panier"){ revealPrice($("plate"),m.prix,fmtEur,3400,true); return; }
+  if(m.type==="cadeau"){
+    const n = m.indices.length;
+    if(k<n){ const li=$("clues").children[k]; li.classList.add("on"); sfx.chime(); return; }
+    if(k===n){ openGift(m); return; }
+    revealPrice($("plate"),m.prix,fmtEur,3400,true); return;
+  }
+  if(m.type==="temps"){
+    const plates = document.querySelectorAll(".plate.era"), p = plates[k-1];
+    revealPrice(p,[m.prix1970,m.prix2000,m.prix2026][k-1],fmtEur,2600,k===3);
+  }
+}
+
+function openGift(m){
+  document.querySelectorAll(".clues li").forEach(li=>li.classList.add("on"));
+  $("frame").classList.add("opened");
+  const src=$("source"); if(src) setTimeout(()=>src.classList.remove("hide"),900);
+  sfx.tada();
+  setTimeout(()=>{
+    const nm=$("name"); if(!nm) return;
+    nm.textContent = m.nom; restart(nm,"swap");
+    const r=$("frame").getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,90);
+  },450);
+}
+
+function revealPrice(plate,target,format,D,big,after){
+  const id = runId, priceEl = plate.querySelector(".price"), label = plate.querySelector("#plateLabel");
+  busy = true;
+  plate.classList.remove("hidden"); plate.classList.add("rolling");
+  if(label) label.textContent = "Le juste prix est…";
+  const t0 = performance.now(); let lastTick = 0;
+  sfx.drumroll(D/1000);
+  (function frame(now){
+    if(id!==runId) return;
+    const t = Math.min(1,(now-t0)/D);
+    let v;
+    if(t<.35) v = Math.random()*target*2.2;
+    else { const k=(t-.35)/.65, e=1-Math.pow(1-k,4); v = target*e + (Math.random()-.5)*target*(1-e)*.9; }
+    priceEl.textContent = format(Math.max(0,v));
+    if(now-lastTick>70){ sfx.tick(); lastTick=now; }
+    if(t<1){ requestAnimationFrame(frame); return; }
+    priceEl.textContent = format(target);
+    busy = false;
+    plate.classList.remove("rolling"); plate.classList.add("done");
+    if(label) label.textContent = "★ Le juste prix ★";
+    sfx.fanfare(big);
+    const r = plate.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, big?160:70);
+    if(after) after();
+    setTimeout(()=>{ if(id===runId){ plate.classList.remove("done"); plate.classList.add("shown"); } },700);
+  })(t0);
+}
+
+/* ---------------- navigation ---------------- */
+function next(){
+  sfx.unlock();
+  if(busy) return;                       // on laisse finir l'animation
+  const s = slides[cur];
+  if(s.t==="round" && step<maxSteps(s.m)){ step++; doStep(s,step); return; }
+  if(cur<slides.length-1){ cur++; show(); }
+}
+function prev(){ sfx.unlock(); if(cur>0){ cur--; show(); } }
+document.addEventListener("keydown",e=>{
+  const k = e.key;
+  if([" ","ArrowRight","Enter","PageDown","ArrowDown"].includes(k)){ e.preventDefault(); next(); }
+  else if(["ArrowLeft","PageUp","Backspace","ArrowUp"].includes(k)){ e.preventDefault(); prev(); }
+  else if(k==="f"||k==="F"){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); }
+  else if(k==="m"||k==="M"){ sfx.unlock(); sfx.toggle(); }
+  else if(k==="Home"){ cur=0; show(); }
+  else if(k==="R" && e.shiftKey && slides[cur].t==="intro"){
+    if(confirm("Nouvelle partie : effacer tous les joueurs et toutes les réponses ?")) net.post("/api/host/reset",{players:true});
+  }
+});
+document.addEventListener("click",e=>{ if(e.target.id==="sound"){ sfx.unlock(); sfx.toggle(); return; } next(); });
+document.addEventListener("contextmenu",e=>{ e.preventDefault(); prev(); });
+
+/* ---------------- sons (synthétisés, aucun fichier) ---------------- */
+const sfx = (()=>{
+  let ctx=null, on=true;
+  const unlock=()=>{ try{ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==="suspended") ctx.resume(); }catch(e){} };
+  const ok=()=>ctx&&on;
+  const tone=(f,t,d,type="sine",g=.15)=>{ if(!ok()) return;
+    const o=ctx.createOscillator(), a=ctx.createGain(); o.type=type; o.frequency.value=f;
+    a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(g,t+.01); a.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(a).connect(ctx.destination); o.start(t); o.stop(t+d+.05); };
+  const noise=(t,d,g,freq=900,sweepTo)=>{ if(!ok()) return;
+    const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate), ch=b.getChannelData(0);
+    for(let i=0;i<ch.length;i++) ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+    const s=ctx.createBufferSource(), f=ctx.createBiquadFilter(), a=ctx.createGain();
+    f.type="bandpass"; f.frequency.setValueAtTime(freq,t); if(sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo,t+d);
+    a.gain.value=g; s.buffer=b; s.connect(f).connect(a).connect(ctx.destination); s.start(t); };
+  return {
+    unlock,
+    toggle(){ on=!on; $("sound").textContent = on?"🔊":"🔇"; },
+    tick(){ if(ctx) tone(1800,ctx.currentTime,.03,"square",.025); },
+    chime(){ if(!ctx) return; const t=ctx.currentTime; tone(1046.5,t,.6,"sine",.12); tone(1568,t+.08,.7,"sine",.08); },
+    whoosh(){ if(!ctx) return; const t=ctx.currentTime; noise(t,1.1,.5,300,4000);
+      [392,523.25,659.25].forEach((f,i)=>tone(f,t+.55+i*.09,1.3,"triangle",.1)); },
+    tada(){ if(!ctx) return; const t=ctx.currentTime; noise(t,.25,.4,2500);
+      [[587.33,.05],[880,.15],[1174.7,.25]].forEach(([f,d])=>tone(f,t+d,.8,"triangle",.14)); },
+    drumroll(sec){ if(!ctx) return; const t=ctx.currentTime; for(let x=0;x<sec;x+=.045) noise(t+x,.06,.18+.5*(x/sec)); },
+    fanfare(big=true){ if(!ctx) return; const t=ctx.currentTime;
+      const notes = big ? [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36]] : [[659.25,0],[783.99,.1],[1046.5,.2]];
+      notes.forEach(([f,d])=>{ tone(f,t+d,.9,"triangle",.16); tone(f*2,t+d,.5,"sine",.04); });
+      if(big) [1318.5,1568,2093].forEach((f,i)=>tone(f,t+.55+i*.07,1.2,"sine",.05)); }
+  };
+})();
+
+/* ---------------- neige ---------------- */
+const sc=$("snow"), sx=sc.getContext("2d"); let flakes=[];
+function sizeCanvas(c){ c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio; }
+function initSnow(){ sizeCanvas(sc); const n=Math.round(innerWidth*innerHeight/7000);
+  flakes=Array.from({length:n},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:(Math.random()*2.2+.6)*devicePixelRatio,
+    s:(Math.random()*.6+.25)*devicePixelRatio,w:Math.random()*Math.PI*2,o:Math.random()*.6+.25})); }
+function snow(){ sx.clearRect(0,0,sc.width,sc.height);
+  for(const f of flakes){ f.y+=f.s; f.w+=.01; f.x+=Math.sin(f.w)*.4*devicePixelRatio;
+    if(f.y>sc.height+5){ f.y=-5; f.x=Math.random()*sc.width; }
+    sx.beginPath(); sx.arc(f.x,f.y,f.r,0,Math.PI*2); sx.fillStyle=`rgba(255,255,255,${f.o})`; sx.fill(); }
+  requestAnimationFrame(snow); }
+
+/* ---------------- guirlande ---------------- */
+function garland(){
+  const W=1000,H=90,n=26,cols=["#ff3b4e","#ffd34d","#3ee07a","#4db8ff","#ff8a3d"];
+  let path="M0,10", bulbs=""; const seg=W/5;
+  for(let i=0;i<5;i++) path+=` Q${seg*i+seg/2},55 ${seg*(i+1)},10`;
+  for(let i=0;i<n;i++){
+    const x=(i+.5)*W/n, local=(x%seg)/seg, y=10+(1-(2*local-1)**2)*22.5, c=cols[i%cols.length];
+    bulbs+=`<g class="bulb" style="animation-delay:${(i*0.23)%1.6}s">
+      <rect x="${x-3}" y="${y-2}" width="6" height="6" rx="1" fill="#2a2a2a"/>
+      <ellipse cx="${x}" cy="${y+12}" rx="5.5" ry="9" fill="${c}"/>
+      <ellipse cx="${x}" cy="${y+12}" rx="13" ry="16" fill="${c}" opacity=".18"/>
+      <ellipse cx="${x-1.8}" cy="${y+8}" rx="1.6" ry="3" fill="#fff" opacity=".6"/></g>`;
+  }
+  $("garland").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" stroke="#123" stroke-width="2.5" fill="none"/>${bulbs}</svg>`;
+}
+
+/* ---------------- confettis ---------------- */
+const cc=$("confetti"), cx=cc.getContext("2d"); let parts=[], running=false;
+const ccol=["#f5c95b","#ffe9a8","#c8102e","#ff3b4e","#3ee07a","#ffffff"];
+function burst(x,y,n,starsOnly){ const d=devicePixelRatio; x*=d; y*=d;
+  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(Math.random()*9+4)*d;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*d,w:(Math.random()*8+5)*d,h:(Math.random()*5+3)*d,
+      r:Math.random()*6,vr:(Math.random()-.5)*.4,c:starsOnly?(i%2?"#f5c95b":"#ffe9a8"):ccol[i%ccol.length],life:1,star:starsOnly||Math.random()<.25}); }
+  if(!running){ running=true; requestAnimationFrame(confetti); } }
+function confetti(){ cx.clearRect(0,0,cc.width,cc.height); const d=devicePixelRatio;
+  for(const p of parts){ p.vy+=.28*d; p.vx*=.985; p.vy*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life-=.006;
+    cx.save(); cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5)); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c;
+    if(p.star){ cx.font=`${p.w*2}px serif`; cx.fillText("✦",-p.w/2,p.w/2); } else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.cos(p.r*2));
+    cx.restore(); }
+  parts=parts.filter(p=>p.life>0 && p.y<cc.height+40);
+  if(parts.length) requestAnimationFrame(confetti); else { running=false; cx.clearRect(0,0,cc.width,cc.height); } }
+function finale(){ let k=0; const t=setInterval(()=>{ if(slides[cur].t!=="outro"||k++>5){clearInterval(t);return;}
+  burst(innerWidth*(.15+Math.random()*.7), innerHeight*(.25+Math.random()*.35), 110); if(k===1) sfx.fanfare(); },700); }
+
+addEventListener("resize",()=>{ initSnow(); sizeCanvas(cc); });
+initSnow(); sizeCanvas(cc); snow(); garland(); loadJoinInfo(); connectHost(); show();
+</script>
+</body>
+</html>

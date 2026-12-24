@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082319">
+<title>Juste Prix de Noël – Joueur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#11473a;--bg2:#082319;--bg3:#04110c;--gold:#f5c95b;--gold-2:#ffe9a8;--gold-3:#b8862b;--red:#d0142f;--red-2:#7a0a1c;
+  --cream:#fff7e8;--muted:#cfc3aa;--ok:#3ee07a;--card:rgba(255,255,255,.07);--line:rgba(245,201,91,.45)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:var(--bg3)}
+body{min-height:100vh;color:var(--cream);font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.45;
+  background:radial-gradient(130% 70% at 50% -10%,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed;overflow-x:hidden}
+/* neige légère */
+body::before,body::after{content:"";position:fixed;inset:-50% 0 0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 90px 120px,#fff6,transparent),
+  radial-gradient(1.5px 1.5px at 160px 60px,#fff9,transparent),radial-gradient(2.5px 2.5px at 230px 170px,#fff5,transparent),
+  radial-gradient(1.5px 1.5px at 300px 90px,#fff8,transparent);background-size:320px 220px;animation:snow 18s linear infinite}
+body::after{background-size:260px 300px;animation-duration:28s;opacity:.6}
+@keyframes snow{to{transform:translateY(50%)}}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 32px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+
+/* en-tête */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:21px;color:var(--gold)}
+.logo i{font-style:normal;font-size:24px}
+.me{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;
+  font-size:15px;font-weight:600;max-width:55%;cursor:pointer}
+.me .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#3a2600;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+.me span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garland{height:10px;display:flex;justify-content:space-between;padding:0 6px;margin-top:-6px}
+.garland b{width:9px;height:12px;border-radius:50%;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+
+/* cartes */
+.screen{animation:enter .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.card{background:linear-gradient(170deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1.5px solid var(--line);border-radius:26px;
+  padding:24px 20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12)}
+.center{text-align:center;align-items:center}
+h1{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:30px;line-height:1.15}
+h2{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:25px;line-height:1.2}
+p{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 13px;border-radius:99px;
+  background:linear-gradient(180deg,var(--red),var(--red-2));border:1.5px solid var(--gold)}
+.badge.warm{background:linear-gradient(180deg,#22795a,#0d3a28)}
+.ep{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2);opacity:.85}
+
+/* objet */
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:4px 0}
+.halo{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font-size:64px;line-height:1;
+  background:radial-gradient(circle,rgba(255,233,168,.35),rgba(255,233,168,.05) 65%,transparent 70%);animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.halo.photo{width:150px;height:150px;background:#fff;border-radius:24px;padding:10px;box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 0 3px var(--gold)}
+.halo.photo img{width:100%;height:100%;object-fit:contain}
+
+/* champs */
+label.f{display:flex;flex-direction:column;gap:6px}
+label.f>span{font-weight:600;color:var(--gold-2);font-size:17px}
+.year{display:inline-block;font-weight:700;color:#3a2600;background:linear-gradient(180deg,var(--gold-2),var(--gold));border-radius:8px;padding:1px 10px;margin-right:6px}
+input{width:100%;font:inherit;font-size:22px;padding:15px 16px;border-radius:16px;border:2px solid transparent;background:#fffdf7;color:#1a1a1a;outline:none;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,201,91,.35)}
+.money{position:relative}
+.money input{padding-right:58px;font-size:34px;font-weight:700;text-align:right;letter-spacing:.01em}
+.money input::placeholder{color:#b9b2a3;font-weight:500;font-size:24px}
+.money em{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;font-size:28px;font-weight:700;color:#8a7a55}
+
+/* boutons */
+button{width:100%;font:inherit;font-size:22px;font-weight:700;padding:17px;border-radius:18px;cursor:pointer;border:none;color:#3a2600;
+  background:linear-gradient(180deg,#ffe9a8,#f5c95b 55%,#d9a73e);box-shadow:0 10px 24px rgba(245,201,91,.3),inset 0 -3px 0 rgba(0,0,0,.15)}
+button:active{transform:translateY(2px);box-shadow:0 6px 14px rgba(245,201,91,.3)}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;color:var(--gold-2);border:2px solid var(--line);box-shadow:none;font-size:18px;padding:14px}
+.msg{border-radius:14px;padding:12px 14px;font-weight:600;font-size:17px}
+.msg.err{background:rgba(208,20,47,.22);border:1.5px solid rgba(255,90,110,.6);color:#ffd5db}
+
+/* confirmation */
+.check{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#5ff09a,#1f9f53);
+  box-shadow:0 0 0 8px rgba(62,224,122,.15),0 12px 30px rgba(62,224,122,.35);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.check svg{width:52px;height:52px;stroke:#fff;stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .25s forwards}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ticket{width:100%;border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,#8f0f24,#4d0611);border:1.5px solid var(--gold);text-align:center}
+.ticket small{display:block;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold-2);opacity:.85}
+.ticket b{display:block;font-size:30px;color:var(--gold-2);line-height:1.25;margin-top:2px}
+.ticket .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.ticket .row3 div{font-size:13px;color:var(--muted)} .ticket .row3 b{font-size:20px}
+
+/* attente */
+.big{font-size:70px;line-height:1}
+.spin{display:inline-block;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dots::after{content:"";animation:dots 1.5s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* résultat */
+.medal{font-size:76px;line-height:1;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.rank{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:82px;line-height:1;
+  background:linear-gradient(180deg,#fff,var(--gold-2) 40%,var(--gold) 70%,var(--gold-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank sup{font-size:34px}
+.score{width:100%}
+.score .lbl{display:flex;justify-content:space-between;font-weight:700;font-size:17px}
+.score .lbl b{color:var(--gold-2);font-size:24px}
+.bar{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--gold-3),var(--gold),#fff3c4);transition:width 1.2s .3s cubic-bezier(.2,.8,.2,1)}
+.kv{width:100%;display:flex;flex-direction:column;gap:8px}
+.kv div{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.2);font-size:16px}
+.kv dt{color:var(--muted)} .kv dd{font-weight:700;text-align:right}
+.foot{text-align:center;font-size:14px;color:var(--muted);opacity:.8;margin-top:auto}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="logo"><i>🎄</i>Le Juste Prix</div>
+    <div class="me" id="me" hidden></div>
+  </div>
+  <div class="garland" id="garland"></div>
+  <div id="view"></div>
+  <div class="foot">Gardez cette page ouverte pendant tout le jeu</div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NUM = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money = (v,u) => NUM.format(v)+" "+(u||"€");
+let id = null; try{ id = localStorage.getItem("jp_id"); }catch(e){}
+let es = null, last = null, sig = "", modifyKey = null, lastQuestion = null;
+function setId(v){ id=v; try{ v?localStorage.setItem("jp_id",v):localStorage.removeItem("jp_id"); }catch(e){} }
+
+// guirlande
+$("#garland").innerHTML = Array.from({length:14},(_,i)=>`<b style="background:${["#ff3b4e","#ffd34d","#3ee07a","#4db8ff"][i%4]};animation-delay:${(i*.27)%1.6}s"></b>`).join("");
+
+function screen(html){ $("#view").innerHTML = `<div class="screen">${html}</div>`; }
+
+/* ---------- inscription ---------- */
+function showJoin(prefill={}, error=""){
+  sig = ""; $("#me").hidden = true;
+  screen(`<form class="card" id="joinForm">
+      <div class="hero"><div class="halo">🎁</div><h1>Bienvenue&nbsp;!</h1><p>Entrez votre prénom pour participer au jeu.</p></div>
+      <label class="f"><span>Prénom</span><input id="prenom" autocomplete="given-name" required maxlength="40" value="${esc(prefill.prenom)}"></label>
+      ${error?`<div class="msg err">${esc(error)}</div>`:""}
+      <button type="submit">Je joue ! 🎄</button>
+    </form>`);
+  $("#joinForm").onsubmit = async e => {
+    e.preventDefault();
+    if(!$("#prenom").value.trim()){ showJoin({},"Merci d'écrire votre prénom."); return; }
+    const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Connexion…";
+    try{
+      const r = await fetch("/api/join",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id,prenom:$("#prenom").value,nom:""})});
+      const d = await r.json(); if(!r.ok) throw new Error(d.error||"Erreur");
+      setId(d.id); connect();
+    }catch(err){ showJoin({prenom:$("#prenom").value}, err.message||"Impossible de se connecter. Réessayez."); }
+  };
+}
+
+/* ---------- temps réel ---------- */
+// Le téléphone demande l'état du jeu chaque seconde (fonctionne à travers n'importe quel tunnel Internet).
+function connect(){
+  if(es) es.close();
+  const my = { stopped:false, timer:null, close(){ this.stopped = true; clearTimeout(this.timer); } };
+  es = my;
+  const tick = async () => {
+    if(my.stopped) return;
+    try{
+      const r = await fetch(`/api/state?id=${encodeURIComponent(id)}&t=${Date.now()}`, {cache:"no-store"});
+      const v = await r.json();
+      if(my.stopped) return;
+      if(v.type==="unknown"){ my.close(); setId(null); showJoin(); return; }
+      last = v; render();
+    }catch{}
+    if(!my.stopped) my.timer = setTimeout(tick, document.hidden ? 3000 : 1000);
+  };
+  es.poll = () => { clearTimeout(my.timer); tick(); };
+  tick();
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden && es && es.poll) es.poll(); });
+
+function render(force){
+  const v = last; if(!v) return;
+  const me = $("#me"); me.hidden = false;
+  const ini = (v.me.prenom||"?").slice(0,1);
+  me.innerHTML = `<span class="av">${esc(ini.toUpperCase())}</span><span>${esc(v.me.prenom)}</span>`;
+  me.onclick = ()=>{ if(confirm("Changer de prénom ?")){ if(es) es.close(); showJoin(v.me); } };
+  const r = v.round;
+  const s = JSON.stringify([v.phase, r&&r.key, v.answer, v.result, modifyKey]);
+  if(s===sig && !force) return;              // rien n'a changé : on ne touche pas à l'écran (saisie en cours)
+  sig = s;
+  if(v.phase==="question" && r){
+    if(lastQuestion!==r.key){ lastQuestion = r.key; modifyKey = null; try{ navigator.vibrate && navigator.vibrate([90,60,90]); }catch(e){} }
+    return (!v.answer || modifyKey===r.key) ? renderForm(v) : renderSent(v);
+  }
+  if(v.phase==="locked" && r) return renderLocked(v);
+  if(v.phase==="results" && r) return renderResult(v);
+  renderWait(v);
+}
+
+function head(r){
+  const cad = r.type==="cadeau";
+  return `<div class="chips"><span class="badge ${r.chauffe?"warm":""}">${esc(r.label)}</span><span class="ep">${esc(r.epreuve)}</span></div>
+    <div class="hero">${r.image?`<div class="halo photo"><img src="${esc(r.image)}" alt=""></div>`:`<div class="halo">${esc(r.emoji||"🎁")}</div>`}<h2>${esc(r.nom)}</h2>${cad?`<p>Écoutez bien les indices à l'écran…</p>`:""}</div>`;
+}
+function ticket(r,a,title){
+  if(a.values.length===1) return `<div class="ticket"><small>${title}</small><b>${money(a.values[0],r.fields[0].unit)}</b></div>`;
+  return `<div class="ticket"><small>${title}</small><div class="row3">${a.values.map((x,i)=>`<div>${esc(r.fields[i].label)}<b>${money(x,r.fields[i].unit)}</b></div>`).join("")}</div></div>`;
+}
+
+function renderWait(v){
+  const lobby = v.phase==="lobby";
+  const m = {
+    lobby:["⏳",`Bonjour ${v.me.prenom} !`,"Vous êtes bien inscrit. Regardez l'écran : la partie va bientôt commencer"],
+    transition:["✨", v.round&&v.round.epreuve ? v.round.epreuve : "Nouvelle épreuve", "Écoutez bien la règle à l'écran"],
+    end:["🎄","Merci d'avoir joué !","Joyeux Noël et bonnes fêtes de fin d'année !"],
+  }[v.phase] || ["⏳","Patientez","Regardez l'écran"];
+  screen(`<div class="card center"><div class="big ${lobby?"spin":""}">${m[0]}</div>
+    ${v.phase==="transition"?`<p class="ep">Nouvelle épreuve</p>`:""}<h1>${esc(m[1])}</h1>
+    <p class="${v.phase==="end"?"":"dots"}">${esc(m[2])}</p></div>`);
+}
+
+function renderForm(v){
+  const r = v.round, a = v.answer;
+  const temps = r.fields.length>1;
+  screen(`<form class="card" id="ansForm" novalidate>
+      ${head(r)}
+      ${r.fields.map((f,i)=>`<label class="f"><span>${temps?`<span class="year">${esc(f.label.replace(/^En /,""))}</span>Prix en euros`:"Votre prix"}</span>
+        <div class="money"><input id="f${i}" inputmode="decimal" enterkeyhint="${i<r.fields.length-1?"next":"done"}" autocomplete="off" placeholder="0,00" value="${a?String(a.values[i]).replace(".",","):""}"><em>${esc(f.unit)}</em></div></label>`).join("")}
+      <div id="msg"></div>
+      <button type="submit">${a?"Enregistrer la modification":"Valider ma réponse ✓"}</button>
+      ${a?`<button type="button" class="ghost" id="cancel">Annuler</button>`:""}
+    </form>`);
+  const form = $("#ansForm");
+  r.fields.forEach((f,i)=>{ $("#f"+i).addEventListener("keydown",e=>{ if(e.key==="Enter" && i<r.fields.length-1){ e.preventDefault(); $("#f"+(i+1)).focus(); } }); });
+  if(a) $("#cancel").onclick = ()=>{ modifyKey = null; render(true); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const vals = r.fields.map((f,i)=>{ const s=$("#f"+i).value.replace(/\s/g,"").replace("€","").replace(",","."); return s===""?NaN:Number(s); });
+    if(vals.some(x=>!isFinite(x)||x<0)){ $("#msg").innerHTML = `<div class="msg err">Écrivez ${temps?"les trois prix":"un prix"} (par exemple 12,50).</div>`; return; }
+    const btn = form.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Envoi…";
+    try{
+      const res = await fetch("/api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,key:r.key,values:vals})});
+      const d = await res.json(); if(!res.ok) throw new Error(d.error||"Erreur");
+      modifyKey = null; document.activeElement && document.activeElement.blur(); if(es && es.poll) es.poll();
+    }catch(err){ $("#msg").innerHTML = `<div class="msg err">${esc(err.message)}</div>`; btn.disabled=false; btn.textContent="Réessayer"; }
+  };
+}
+
+function renderSent(v){
+  const r = v.round;
+  screen(`<div class="card center">
+      <div class="chips"><span class="badge ${r.chauffe?"warm":""}">${esc(r.label)}</span><span class="ep">${esc(r.epreuve)}</span></div>
+      <div class="check"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 16-17"/></svg></div>
+      <h1>Réponse envoyée !</h1>
+      ${ticket(r,v.answer,"Votre réponse")}
+      <p>Vous pouvez encore la changer tant que le prix n'est pas dévoilé.</p>
+      <button class="ghost" id="modify">✏️ Modifier ma réponse</button>
+    </div>`);
+  $("#modify").onclick = ()=>{ modifyKey = r.key; render(true); };
+}
+
+function renderLocked(v){
+  const r = v.round, a = v.answer;
+  screen(`<div class="card center">${head(r)}
+    <div class="big">🔒</div><h1>Réponses fermées</h1>
+    ${a?ticket(r,a,"Votre réponse"):`<p>Vous n'avez pas répondu à cette manche.</p>`}
+    <p class="dots">Regardez l'écran pour découvrir le juste prix</p></div>`);
+}
+
+function renderResult(v){
+  const r = v.round, res = v.result;
+  if(!res || res.none){
+    screen(`<div class="card center">${head(r)}<div class="big">🙈</div><h1>Pas de réponse</h1>
+      <p>Vous n'avez pas joué cette manche. Préparez-vous pour la suivante !</p></div>`); return;
+  }
+  const medal = res.rank===1?"🥇":res.rank===2?"🥈":res.rank===3?"🥉":"⭐";
+  const cheer = res.rank===1?"Bravo, vous gagnez la manche !":res.rank<=3?"Sur le podium, bravo !":res.score>=800?"Très bien joué !":"Ce sera pour la prochaine !";
+  screen(`<div class="card center">
+    <div class="chips"><span class="badge ${r.chauffe?"warm":""}">${esc(r.label)}</span><span class="ep">${esc(r.epreuve)}</span></div>
+    <div class="medal">${medal}</div>
+    <div class="rank">${res.rank}<sup>${res.rank===1?"er":"e"}</sup></div>
+    <p>sur ${res.total} joueur${res.total>1?"s":""} · <b style="color:var(--gold-2)">${esc(cheer)}</b></p>
+    <div class="score"><div class="lbl"><span>Votre score</span><b>${res.score} / 1000</b></div><div class="bar"><i id="bar"></i></div></div>
+    <dl class="kv">
+      <div><dt>Votre réponse</dt><dd>${esc(res.answerText)}</dd></div>
+      <div><dt>Le juste prix</dt><dd>${esc(res.priceText)}</dd></div>
+      <div><dt>Écart</dt><dd>${esc(res.gapText)}</dd></div>
+    </dl></div>`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$("#bar"); if(b) b.style.width = `${res.score/10}%`; }));
+}
+
+if(id) connect(); else showJoin();
+</script>
+</body>
+</html>
